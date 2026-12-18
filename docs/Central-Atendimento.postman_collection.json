@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "Central de Atendimento",
+    "description": "Exemplos para a instância local. Use apenas credenciais de desenvolvimento nas variáveis do ambiente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080/api"
+    },
+    {
+      "key": "widgetToken",
+      "value": ""
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "admin@central.example"
+    },
+    {
+      "key": "senha",
+      "value": ""
+    },
+    {
+      "key": "conversa",
+      "value": "1"
+    },
+    {
+      "key": "cursor",
+      "value": "0"
+    },
+    {
+      "key": "verifyToken",
+      "value": ""
+    },
+    {
+      "key": "appSecret",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Criar sessão do widget",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/publico/sessoes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Visitante fictício\",\n  \"email\": \"visitante@example.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('widgetToken', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enviar pelo widget",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/publico/mensagens",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{widgetToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"texto\": \"Olá! Atendimento de teste.\",\n  \"clientId\": \"{{$guid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Consultar mensagens do widget",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/publico/mensagens?apos={{cursor}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{widgetToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login no painel",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) pm.collectionVariables.set('jwt', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar fila",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/conversas?estado=AGUARDANDO",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Assumir atendimento",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/conversas/{{conversa}}/assumir",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Responder no painel",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/conversas/{{conversa}}/mensagens",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"texto\": \"Recebemos a sua mensagem.\",\n  \"clientId\": \"{{$guid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Verificar webhook",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token={{verifyToken}}&hub.challenge=1234",
+        "header": []
+      }
+    },
+    {
+      "name": "Enviar webhook sintético assinado",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/webhooks/whatsapp",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"1000000000\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"metadata\": {\n              \"phone_number_id\": \"1000000001\"\n            },\n            \"messages\": [\n              {\n                \"from\": \"15550101\",\n                \"type\": \"text\",\n                \"timestamp\": \"1700000000\",\n                \"id\": \"wamid.fixture.texto\",\n                \"text\": {\n                  \"body\": \"Mensagem fictícia de teste\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const secret = pm.variables.get('appSecret');",
+              "if (!secret) throw new Error('Defina appSecret somente no ambiente local.');",
+              "const encoder = new TextEncoder();",
+              "const payload = encoder.encode(pm.variables.replaceIn(pm.request.body.raw));",
+              "const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);",
+              "const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', key, payload));",
+              "pm.request.headers.upsert({key: 'X-Hub-Signature-256', value: 'sha256=' + Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

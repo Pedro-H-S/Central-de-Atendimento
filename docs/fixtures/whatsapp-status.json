@@ -1,0 +1,17 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "id": "1000000000",
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messaging_product": "whatsapp",
+        "metadata": { "phone_number_id": "1000000001" },
+        "statuses": [
+          { "id": "wamid.fixture.saida", "status": "read", "timestamp": "1700000002" },
+          { "id": "wamid.fixture.saida", "status": "delivered", "timestamp": "1700000001" }
+        ]
+      }
+    }]
+  }]
+}

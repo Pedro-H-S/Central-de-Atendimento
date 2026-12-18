@@ -1,0 +1,21 @@
+*.log
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/node_modules/
+**/dist/
+**/target/
+**/var/
+.cache/
+*.sql.local
+*.tsbuildinfo
+
+# Arquivos temporarios locais
+backend/GerarSenha.java
+backend/classpath.txt
+central_atendimento.sql
+
+AGENTS.md
+
+docs/STATUS.md

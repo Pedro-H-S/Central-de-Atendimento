@@ -1,0 +1,16 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "id": "1000000000",
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messaging_product": "whatsapp",
+        "metadata": { "phone_number_id": "1000000001" },
+        "contacts": [{ "wa_id": "15550101", "profile": { "name": "Contato fictício" } }],
+        "messages": [{ "from": "15550101", "id": "wamid.fixture.texto", "timestamp": "1700000000",
+          "type": "text", "text": { "body": "Mensagem fictícia de teste" } }]
+      }
+    }]
+  }]
+}
